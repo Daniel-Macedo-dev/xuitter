@@ -30,11 +30,12 @@ Requisitos: JDK 24 e um MySQL local.
    CREATE DATABASE xuitter_db;
    ```
 
-2. Em `xuitter-api/src/main/resources/application.properties`, ajuste `spring.datasource.username` e `spring.datasource.password` para as credenciais do seu MySQL. A URL padrão é `jdbc:mysql://localhost:3306/xuitter_db`. O Hibernate cria as tabelas (`ddl-auto=update`).
+2. A senha do MySQL vem da variável de ambiente `DB_PASSWORD` (obrigatória, sem valor padrão). O usuário é `root` e a URL é `jdbc:mysql://localhost:3306/xuitter_db`; se o seu MySQL for diferente, ajuste `spring.datasource.username` e `spring.datasource.url` em `xuitter-api/src/main/resources/application.properties`. O Hibernate cria as tabelas (`ddl-auto=update`).
 3. Suba a API:
 
    ```bash
    cd xuitter-api
+   export DB_PASSWORD=...        # Windows (PowerShell): $env:DB_PASSWORD = "..."
    ./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
    ```
 
