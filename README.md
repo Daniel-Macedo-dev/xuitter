@@ -1,79 +1,58 @@
+# xuitter
 
-# 🐦🚀 Xuitter API 🐦🚀
+API REST em Java e Spring Boot de usuários e pius (posts curtos), no estilo de uma rede social minimalista. Projeto de estudo com DTOs e MySQL.
 
-Projeto em Java para gerenciar usuários e pius (posts curtos), aplicando boas práticas com **DTOs** e **Mappers** para proteger dados internos e organizar o fluxo de informações.
+## Stack
 
-## 🐤 Descrição
+- Java 24 (`java.version` do `pom.xml`)
+- Spring Boot 3.5.4 (Web, Data JPA, Validation)
+- MySQL; o `pom.xml` também inclui o Flyway, mas o repositório não traz migrações
+- Lombok
+- Maven (wrapper incluído)
 
-Esta API REST em Java permite cadastrar, listar e remover usuários e pius.  
-Utiliza o banco de dados **MySQL**, simulando um ambiente real de aplicação.  
+## Estrutura
 
-A arquitetura adota **DTOs** para transferência segura de dados e **Mappers** para converter entre entidades e DTOs.  
+O projeto Maven fica em `xuitter-api/`. Pacote base: `br.com.xuitter.xuitter_api`.
 
-Atualmente, os métodos **GET (listar)**, **POST (cadastrar)** e **DELETE (remover)** estão implementados e funcionando. Futuramente podem ser adicionadas curtidas, comentários e sistema de seguidores.
+- `controllers`: `UserController`, `PiuController`
+- `dtos`: `UserDTO` (`id`, `username`), `PiuDTO` (`id`, `content`, `userId`)
+- `entities`: `User`, `Piu` (com `createdAt`)
+- `repositories`: repositórios JPA
+- `Swagger/openapi.yaml`: especificação OpenAPI escrita à mão, na raiz do repositório
 
-## ⚙️ Tecnologias
+## Como rodar
 
-- Java 17+
-- Spring Boot
-- Spring Data JPA
-- MySQL
-- Maven
+Requisitos: JDK 24 e um MySQL local.
 
-## 🚀 Funcionalidades
+1. Crie o banco:
 
-- Listar todos os usuários (`GET /usuario`)  
-- Cadastrar novo usuário (`POST /usuario`)  
-- Listar todos os pius (`GET /piu`)  
-- Publicar novo piu (`POST /piu`)  
-- Remover piu por ID (`DELETE /piu/{id}`)  
-- Uso de DTOs para ocultar dados sensíveis  
-- Mapeamento automático entre entidade e DTO  
+   ```sql
+   CREATE DATABASE xuitter_db;
+   ```
 
-## ▶️ Como rodar
+2. Em `xuitter-api/src/main/resources/application.properties`, ajuste `spring.datasource.username` e `spring.datasource.password` para as credenciais do seu MySQL. A URL padrão é `jdbc:mysql://localhost:3306/xuitter_db`. O Hibernate cria as tabelas (`ddl-auto=update`).
+3. Suba a API:
 
-1. Clone o repositório:
+   ```bash
+   cd xuitter-api
+   ./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
+   ```
 
-```bash
-git clone https://github.com/Daniel-Macedo-dev/Xuitter.git
-````
+A API responde em `http://localhost:8080`.
 
-2. Abra o projeto na IDE (IntelliJ, Eclipse, etc).
-3. Configure o JDK 17+.
-4. Configure o banco MySQL:
+## Endpoints
 
-```sql
-CREATE DATABASE xuitter_db;
-```
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/users` | Cadastra um usuário |
+| `GET` | `/users` | Lista os usuários |
+| `GET` | `/users/{id}` | Busca um usuário |
+| `DELETE` | `/users/{id}` | Remove um usuário |
+| `POST` | `/pius` | Publica um piu (`content` e `userId`) |
+| `GET` | `/pius` | Lista os pius |
+| `GET` | `/pius/{id}` | Busca um piu |
+| `DELETE` | `/pius/{id}` | Remove um piu |
 
-5. Atualize as credenciais no arquivo `application.properties`:
+## Limitações
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/xuitter_db
-spring.datasource.username=SEU_USUARIO
-spring.datasource.password=SUA_SENHA
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-```
-
-6. Execute:
-
-```bash
-mvn spring-boot:run
-```
-
-7. Acesse a API:
-
-```
-http://localhost:8080/usuario
-http://localhost:8080/piu
-```
-
-## 📌 Próximos Passos
-
-* Adicionar sistema de curtidas e comentários
-* Criar endpoints para seguidores e perfis de usuário
-* Implementar validações e exceções personalizadas
-
-Qualquer dúvida ou sugestão, fique à vontade para abrir uma **issue** ou **pull request**.
-Obrigado por conferir o projeto! 🐦🚀
+Não há tratamento de erro personalizado: id inexistente em `GET /users/{id}` ou `GET /pius/{id}` devolve corpo vazio, e `POST /pius` com `userId` desconhecido falha com erro 500. Também não há testes além do teste de contexto.
